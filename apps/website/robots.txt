@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /internship
+Disallow: /internship/
+Disallow: /admin/
+Disallow: /erp/
+Sitemap: https://www.uxonicdigital.com/sitemap.xml

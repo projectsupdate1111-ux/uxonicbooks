@@ -1,0 +1,1 @@
+export {BillingReports as default} from '@/modules/billing/reports';

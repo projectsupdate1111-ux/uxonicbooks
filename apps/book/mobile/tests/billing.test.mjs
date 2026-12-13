@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {computeTotals,computeLine,documentSchema,lineSchema,paymentSchema} from '../src/domain/billing.ts';
+import {stockSchema,purchaseOrderSchema} from '../src/domain/erp.ts';
+import {leaveRequestSchema} from '../src/domain/hr.ts';
+import {validDate} from '../src/lib/dates.ts';
+test('in-state GST uses rupees, split taxes and discount before tax',()=>{assert.deepEqual(computeTotals([{quantity:2,rate:499,discount_pct:10,tax_rate:18}],false),{subtotal:998,discount_total:99.8,taxable_total:898.2,cgst:80.84,sgst:80.84,igst:0,round_off:0.12,total:1060});});
+test('inter-state sale uses IGST only',()=>{const x=computeLine({quantity:1,rate:1000,discount_pct:0,tax_rate:18},true);assert.equal(x.igst,180);assert.equal(x.cgst,0);assert.equal(x.sgst,0);assert.equal(x.amount,1180);});
+test('fractional quantities and half-away rounding match database preview',()=>{const x=computeLine({quantity:0.5,rate:0.05,discount_pct:0,tax_rate:0},false);assert.equal(x.gross,0.03);});
+test('billing rejects invalid quantities, discounts, GST and empty lines',()=>{const line={description:'Work',quantity:1,rate:100,discount_pct:0,tax_rate:18};for(const patch of [{quantity:0},{quantity:-1},{discount_pct:101},{tax_rate:17},{description:''}])assert.equal(lineSchema.safeParse({...line,...patch}).success,false);assert.equal(documentSchema.safeParse({billTo:{name:'Buyer'},placeOfSupply:'33',issueDate:'2026-12-01',dueDate:'2026-11-01',items:[line]}).success,false);assert.equal(paymentSchema.safeParse({amount:0,paidOn:'2026-12-01',method:'cash'}).success,false);});
+test('calendar dates reject impossible days',()=>{assert.equal(validDate('2026-02-29'),false);assert.equal(validDate('2028-02-29'),true);assert.equal(validDate('2026-13-01'),false);});
+test('stock transfers need distinct warehouses; counts can be zero',()=>{assert.equal(stockSchema.safeParse({action:'transfer',warehouseId:'a',toWarehouseId:'a',quantity:1}).success,false);assert.equal(stockSchema.safeParse({action:'count',warehouseId:'a',quantity:0}).success,true);assert.equal(stockSchema.safeParse({action:'out',warehouseId:'a',quantity:0}).success,false);});
+test('purchase orders require real product lines',()=>{assert.equal(purchaseOrderSchema.safeParse({supplierId:'s',warehouseId:'w',orderDate:'2026-12-01',items:[{product_id:'',description:'Item',quantity:1,rate:10,tax_rate:0}]}).success,false);});
+test('half-day leave cannot span dates',()=>{assert.equal(leaveRequestSchema.safeParse({employeeId:'e',leaveTypeId:'l',fromDate:'2026-12-01',toDate:'2026-12-02',halfDay:true}).success,false);});

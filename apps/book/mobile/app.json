@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "UXONIC Books",
+    "slug": "uxonic-books",
+    "scheme": "uxonicbooks",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "bundleIdentifier": "com.uxonic.books",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "UXONIC Books uses the camera to scan product barcodes.",
+        "NSLocationWhenInUseUsageDescription": "UXONIC Books uses your location for HR attendance check-in."
+      }
+    },
+    "android": {
+      "package": "com.uxonic.books",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#ffffff",
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-status-bar",
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "UXONIC Books uses the camera to scan product barcodes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "UXONIC Books uses your location for HR attendance check-in.",
+          "locationWhenInUsePermission": "UXONIC Books uses your location for HR attendance check-in."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ff1d90a2-c97a-4596-83f5-1076903c010c"
+      }
+    }
+  }
+}

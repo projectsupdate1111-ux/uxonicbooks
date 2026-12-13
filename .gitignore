@@ -1,0 +1,26 @@
+.build/
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local repository history and development/build output
+.repo-history/
+.vercel/
+**/dist/
+**/coverage/
+**/test-results/
+**/playwright-report/
+**/*.tsbuildinfo
+**/__pycache__/
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+**/uploads/
+**/supabase/.temp/
+**/supabase/.branches/
+
+# Local Gradle caches and downloaded JDKs
+**/.gradle-user/

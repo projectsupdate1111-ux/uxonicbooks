@@ -1,0 +1,1 @@
+export {CrmReports as default} from '@/modules/crm/reports';
