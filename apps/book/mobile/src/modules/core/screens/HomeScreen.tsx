@@ -46,22 +46,30 @@ function OverviewMetric({ module, index, title }: { module: ModuleKey; index: nu
       accessibilityLabel={title}
       onPress={() => router.push(moduleHref(module))}
       style={({ pressed }) => ({
-        width: "48%",
-        minHeight: 105,
-        padding: 14,
-        borderRadius: 18,
+        width: "48.5%",
+        minHeight: 115,
+        padding: 15,
+        borderRadius: 22,
         backgroundColor: colors.surface,
         borderWidth: 1,
         borderColor: colors.border,
-        gap: 7,
         opacity: pressed ? 0.7 : 1,
+        shadowColor: colors.ink,
+        shadowOpacity: 0.04,
+        shadowRadius: 7,
+        elevation: 2,
       })}
     >
-      <Icon color={colors.text} size={20} strokeWidth={1.8} />
-      <Text medium style={{ fontSize: 22, lineHeight: 27 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+        <View style={{ width: 33, height: 33, borderRadius: 11, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
+          <Icon color={colors.text} size={18} strokeWidth={1.8} />
+        </View>
+        <ArrowRight color={colors.muted} size={15} />
+      </View>
+      <Text medium style={{ fontSize: 23, lineHeight: 28, marginTop: 6 }}>
         {query.isPending ? "..." : query.isError ? "!" : item ? formatNumber(item.value) : "-"}
       </Text>
-      <Text size="caption" tone="muted" numberOfLines={1}>{item?.label ?? title}</Text>
+      <Text size="caption" tone="muted" numberOfLines={1}>{title}</Text>
     </Pressable>
   );
 }
@@ -80,29 +88,33 @@ export function HomeScreen() {
   const current = subscription.data ?? org.access.subscription;
   const days = daysRemaining(current.status === "trialing" ? current.trial_ends_at : current.current_period_end);
   const enabledItems = overviewItems.filter((item) => org.hasModule(item.module));
+  const firstName = name.trim().split(/\s+/)[0];
   return (
     <Screen title="Home" hideTitle compact>
-      <View style={{ minHeight: 190, justifyContent: "center", paddingVertical: 14, overflow: "hidden" }}>
-        <View style={{ position: "absolute", right: 0, bottom: 3, width: 155, height: 145, flexDirection: "row", alignItems: "flex-end", gap: 4, opacity: 0.8 }}>
-          {[34, 55, 78, 106, 136].map((height) => (
-            <View key={height} style={{ width: 23, height, borderTopLeftRadius: 5, borderTopRightRadius: 5, backgroundColor: colors.ink }} />
-          ))}
+      <View style={{ minHeight: 224, borderRadius: 27, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, padding: 20, overflow: "hidden", justifyContent: "center" }}>
+        <View pointerEvents="none" style={{ position: "absolute", width: 216, height: 216, right: -83, top: -108, borderRadius: 108, borderWidth: 2, borderColor: colors.accent }} />
+        <View pointerEvents="none" style={{ position: "absolute", width: 164, height: 164, right: -57, top: -80, borderRadius: 82, borderWidth: 1, borderColor: colors.accent }} />
+        <Image
+          pointerEvents="none"
+          source={require("../../../../assets/brand-ribbon.png")}
+          resizeMode="contain"
+          style={{ position: "absolute", right: -38, bottom: -43, width: 180, height: 176, opacity: 0.85 }}
+        />
+        <View style={{ alignSelf: "flex-start", borderRadius: 99, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, marginBottom: 14 }}>
+          <Text medium style={{ fontSize: 11, letterSpacing: 1 }}>YOUR WORKSPACE</Text>
         </View>
-        <View style={{ position: "absolute", right: -8, top: 0, opacity: 0.82 }}>
-          <TrendingUp color={colors.accent} size={165} strokeWidth={3} />
-        </View>
-        <Text tone="body" style={{ fontSize: 16 }}>Hello, {name}</Text>
-        <Text medium style={{ fontSize: 36, lineHeight: 39, letterSpacing: -1.5, marginTop: 7 }}>
-          Let&apos;s grow{"\n"}your <Text medium style={{ fontSize: 36, lineHeight: 39, backgroundColor: colors.accent }}>business!</Text>
+        <Text tone="body" style={{ fontSize: 16 }}>Hello, {firstName}</Text>
+        <Text medium style={{ fontSize: 31, lineHeight: 35, letterSpacing: -1.2, marginTop: 7, maxWidth: "77%" }}>
+          Let&apos;s grow{"\n"}your <Text medium style={{ fontSize: 31, lineHeight: 35, backgroundColor: colors.accent }}>business!</Text>
         </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={org.org.name + " - Switch workspace"}
           onPress={() => router.push("/workspace")}
-          style={({ pressed }) => ({ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", minHeight: 36, gap: 5, opacity: pressed ? 0.7 : 1 })}
+          style={({ pressed }) => ({ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, marginTop: 16, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 })}
         >
-          <Text size="caption" tone="muted" numberOfLines={1}>{org.org.name}</Text>
-          <ChevronDown color={colors.muted} size={14} />
+          <Text size="caption" medium numberOfLines={1} style={{ maxWidth: 170 }}>{org.org.name}</Text>
+          <ChevronDown color={colors.text} size={14} />
         </Pressable>
       </View>
 
@@ -110,34 +122,27 @@ export function HomeScreen() {
         accessibilityRole="button"
         accessibilityLabel="View subscription"
         onPress={() => router.push("/(app)/subscription")}
-        style={({ pressed }) => ({ minHeight: 116, backgroundColor: colors.ink, borderRadius: 17, padding: 16, flexDirection: "row", alignItems: "center", overflow: "hidden", opacity: pressed ? 0.85 : 1 })}
+        style={({ pressed }) => ({ minHeight: 132, backgroundColor: colors.ink, borderRadius: 23, padding: 19, flexDirection: "row", alignItems: "center", overflow: "hidden", opacity: pressed ? 0.85 : 1 })}
       >
-        <Image source={require("../../../../assets/brand-ribbon.png")} resizeMode="cover" style={{ position: "absolute", right: -10, bottom: -25, width: 135, height: 125, opacity: 0.63 }} />
+        <Image source={require("../../../../assets/brand-ribbon.png")} resizeMode="cover" style={{ position: "absolute", right: -12, bottom: -38, width: 159, height: 155, opacity: 0.66 }} />
         <View style={{ flex: 1, gap: 5, zIndex: 1, paddingRight: 40 }}>
-          <Text medium style={{ color: colors.accent, fontSize: 17, lineHeight: 20 }}>
+          <Text medium style={{ color: colors.accent, fontSize: 19, lineHeight: 23 }}>
             {current.status === "trialing" ? "Try 14-Day Free Trial" : org.access.subscription.plan_name}
           </Text>
           <Text size="caption" style={{ color: colors.onInk }}>
             {current.status === "trialing" ? `${days ?? 0} days left` : `Subscription - ${formatLabel(current.status)}`}
           </Text>
+          <Text size="caption" style={{ color: colors.onInk, opacity: 0.7, marginTop: 4 }}>Explore your plans</Text>
         </View>
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center", zIndex: 2, alignSelf: "flex-end" }}>
-          <ArrowRight color={colors.onAccent} size={19} />
+        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center", zIndex: 2, alignSelf: "flex-end" }}>
+          <ArrowRight color={colors.onAccent} size={21} />
         </View>
       </Pressable>
       {subscription.isError && <ErrorState error={subscription.error} onRetry={() => void subscription.refetch()} />}
 
       <View style={{ gap: 12 }}>
-        <Text size="title" medium>Overview</Text>
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          <View style={{ flex: 1, padding: 14, minHeight: 82, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-            <Text size="caption" tone="muted">Team Members</Text>
-            <Text medium style={{ fontSize: 22 }}>{org.access.usage.seats}</Text>
-          </View>
-          <View style={{ flex: 1, padding: 14, minHeight: 82, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-            <Text size="caption" tone="muted">Your Role</Text>
-            <Text medium style={{ fontSize: 18 }}>{formatLabel(org.access.role)}</Text>
-          </View>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Text medium style={{ fontSize: 20 }}>At a glance</Text>
         </View>
         {enabledItems.length ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 }}>
@@ -146,6 +151,16 @@ export function HomeScreen() {
         ) : (
           <EmptyState title="No apps in this plan" description="View your subscription to explore available modules." />
         )}
+      </View>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 10 }}>
+        <View style={{ width: "48.5%", minWidth: 0, padding: 16, minHeight: 82, borderRadius: 20, backgroundColor: colors.surface2 }}>
+          <Text size="caption" tone="muted" numberOfLines={1}>Team Members</Text>
+          <Text medium style={{ fontSize: 21 }}>{org.access.usage.seats}</Text>
+        </View>
+        <View style={{ width: "48.5%", minWidth: 0, padding: 16, minHeight: 82, borderRadius: 20, backgroundColor: colors.surface2 }}>
+          <Text size="caption" tone="muted" numberOfLines={1}>Your Role</Text>
+          <Text medium numberOfLines={1} style={{ fontSize: 18 }}>{formatLabel(org.access.role)}</Text>
+        </View>
       </View>
       <View style={{ paddingTop: 26, paddingBottom: 26, gap: 7, overflow: "hidden" }}>
         <Text medium numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.text, opacity: 0.08, fontSize: 68, lineHeight: 84, letterSpacing: -4 }}>UXONIC</Text>

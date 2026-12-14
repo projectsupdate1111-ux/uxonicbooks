@@ -17,7 +17,6 @@ import {
   Receipt,
   Settings,
   UserCheck,
-  UserRound,
   Users,
   X,
   type LucideIcon,
@@ -195,15 +194,6 @@ export function NavigationShell({ children }: PropsWithChildren) {
                     marginHorizontal: 12,
                   }}
                 />
-                {drawerLink(
-                  "Profile",
-                  UserRound,
-                  () => {
-                    setDrawer(false);
-                    router.push("/(app)/profile");
-                  },
-                  pathname === "/profile",
-                )}
                 {drawerLink(
                   "Settings",
                   Settings,

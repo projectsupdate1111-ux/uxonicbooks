@@ -52,7 +52,16 @@ export function SubscriptionScreen({ embedded = false }: { embedded?: boolean })
   );
   const busy = pay.isPending || retry.isPending;
   return (
-    <Screen title={embedded ? "Orders" : "Subscription"} back={!embedded}>
+    <Screen title={embedded ? "Plans" : "Subscription"} back={!embedded}>
+      {embedded && (
+        <Card style={{ backgroundColor: colors.ink, borderColor: colors.ink, padding: 19, gap: 9 }}>
+          <Text size="title" medium style={{ color: colors.accent }}>UXONIC Books Plans</Text>
+          <Text style={{ color: colors.onInk }}>Find the right plan for your business.</Text>
+          <View style={{ alignSelf: "flex-start", borderRadius: 15, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: colors.accent }}>
+            <Text size="caption" medium style={{ color: colors.onAccent }}>Current: {access.subscription.plan_name}</Text>
+          </View>
+        </Card>
+      )}
       {!embedded && (
         <Card>
           <Text size="heading" medium>

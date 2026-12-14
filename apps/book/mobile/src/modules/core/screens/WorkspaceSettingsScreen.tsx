@@ -180,7 +180,7 @@ export function SettingsDetailScreen() {
       {section === "organisation" && <OrganisationSettings />}
       {section === "business" && <BusinessSettings />}
       {section === "billing" && <BillingDefaultsSettings />}
-      {section === "subscription" && <Card><Text medium size="title">{access.subscription.plan_name}</Text><Text>{formatLabel(access.subscription.status)}</Text><Text tone="muted">See plans and billing history in Orders.</Text><Button title="View Plans & Billing History" onPress={() => router.push("/(app)/(tabs)/orders")} /></Card>}
+      {section === "subscription" && <Card><Text medium size="title">{access.subscription.plan_name}</Text><Text>{formatLabel(access.subscription.status)}</Text><Text tone="muted">See plans and billing history in Plans.</Text><Button title="Open Plans & Billing History" onPress={() => router.push("/(app)/(tabs)/orders")} /></Card>}
       {section === "security" && <SecuritySettings />}
     </Screen>
   );
