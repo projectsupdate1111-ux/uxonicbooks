@@ -16,7 +16,7 @@ import { moduleHref } from "@/lib/navigation";
 import { useTheme } from "@/theme/ThemeProvider";
 import { typography } from "@/theme/typography";
 import { radius } from "@/theme/radius";
-import { Card, Chips, EmptyState, Text } from "@/components/ui";
+import { Card, EmptyState, Text } from "@/components/ui";
 import { Screen } from "../components/Screen";
 const modules: {
   key: ModuleKey;
@@ -57,11 +57,9 @@ export function AppsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
   const allowed = modules.filter((item) => org.hasModule(item.key));
   const filtered = allowed.filter(
     (item) =>
-      (filter === "all" || item.key === filter) &&
       (item.title + item.description)
         .toLowerCase()
         .includes(search.toLowerCase()),
@@ -98,14 +96,6 @@ export function AppsScreen() {
           }}
         />
       </View>
-      <Chips
-        items={[
-          { label: "All", value: "all" },
-          ...allowed.map((item) => ({ label: item.title, value: item.key })),
-        ]}
-        value={filter}
-        onChange={setFilter}
-      />
       {filtered.map((item) => {
         const Icon = item.icon;
         const tileBg = item.accentTile ? colors.accent : colors.ink;

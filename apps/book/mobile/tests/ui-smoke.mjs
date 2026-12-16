@@ -439,12 +439,12 @@ try {
     introReplayed ||= await evaluate(
       '[...document.querySelectorAll("[aria-label]")].some(x => x.getAttribute("aria-label") === "UXONIC opening animation")',
     );
-    if (await evaluate('document.body.innerText.includes("Quick Access")')) break;
+    if (await evaluate('document.body.innerText.includes("At a glance")')) break;
     await delay(75);
   }
   assert.equal(introReplayed, false, "Opening animation must not replay after sign-in.");
   await waitFor(
-    'document.body.innerText.includes("Hello, Moneca") && document.body.innerText.includes("Quick Access")',
+    'document.body.innerText.includes("Hello, Moneca") && document.body.innerText.includes("At a glance")',
     "home",
   );
   await screenshot("home-light");

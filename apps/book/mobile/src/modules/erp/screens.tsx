@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Package, Boxes, TriangleAlert, Plus, Warehouse, History, Truck, SlidersHorizontal } from "lucide-react-native";
-import { MetricStrip, SectionHeading, ActionPill, QuickGrid, DashboardList, DashboardRow, compactMoney } from "@/modules/core/components/ModuleDashboard";
+import { DashboardHero, DashboardEmpty, MetricStrip, SectionHeading, ActionPill, QuickGrid, DashboardList, DashboardRow, compactMoney } from "@/modules/core/components/ModuleDashboard";
 import {
   Button,
   Card,
@@ -76,6 +76,7 @@ export function ErpHome() {
   return (
     <Screen title="ERP" dashboardHeader compact>
       <View style={{ gap: 14 }}>
+        <DashboardHero module="ERP" title="Know what's in stock." description="Your products, stock and suppliers at a glance." Icon={Package} />
         <QueryState query={overview}>{(x) => <MetricStrip items={[
           { label: "Products", value: String(x.products), Icon: Package, onPress: () => go("products") },
           { label: "Stock Value", value: compactMoney(x.stock_value), Icon: Boxes, onPress: () => go("stock-overview") },
@@ -84,7 +85,7 @@ export function ErpHome() {
         <ActionPill title="Add Product" Icon={Plus} disabled={!canWrite("erp.products.manage")} onPress={() => router.push("/(app)/erp/product-edit")} />
         <View><SectionHeading title="Product Inventory" onPress={() => go("products")} /><DashboardList>
           {products.data?.rows.slice(0, 3).map((product) => <DashboardRow key={product.id} title={product.name} subtitle={product.sku || product.unit} right={formatRupees(product.sale_price)} Icon={Package} onPress={() => router.push({ pathname: "/(app)/erp/product", params: { id: product.id } })} />)}
-          {products.data?.rows.length === 0 && <Text>No products yet</Text>}
+          {products.data?.rows.length === 0 && <DashboardEmpty message="Your products will appear here." Icon={Package} />}
           {products.isError && <Text>Could not load products</Text>}
         </DashboardList></View>
         <QuickGrid items={[

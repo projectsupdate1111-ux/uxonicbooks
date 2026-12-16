@@ -1,5 +1,7 @@
-import { useState, type PropsWithChildren } from "react";
+import { useEffect, useState, type PropsWithChildren } from "react";
 import {
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -42,6 +44,22 @@ export function Screen({
   const shell = useShell();
   const workspace = useWorkspacesContext();
   const [busy, setBusy] = useState(false);
+  const [entrance] = useState(() => new Animated.Value(0));
+  const pattern = [...title].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 3;
+  useEffect(() => {
+    const motion = Animated.timing(entrance, {
+      toValue: 1,
+      duration: 360,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    motion.start();
+    return () => motion.stop();
+  }, [entrance]);
+  const entranceStyle = {
+    opacity: entrance,
+    transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
+  };
   const refresh =
     onRefresh ??
     (shell
@@ -193,8 +211,19 @@ export function Screen({
       edges={["top", "left", "right"]}
       style={{ flex: 1, backgroundColor: colors.bg }}
     >
-      <View pointerEvents="none" style={{ position: "absolute", top: -75, right: -55, width: 230, height: 230, borderRadius: 115, backgroundColor: colors.accent, opacity: 0.12 }} />
-      <View pointerEvents="none" style={{ position: "absolute", top: -92, right: -80, width: 265, height: 265, borderRadius: 133, borderWidth: 2, borderColor: colors.accent, opacity: 0.38 }} />
+      <View pointerEvents="none" style={{ position: "absolute", top: -75, right: -55, width: 230, height: 230, borderRadius: 115, backgroundColor: colors.accent, opacity: 0.1 }} />
+      {pattern === 0 ? (
+        <View pointerEvents="none" style={{ position: "absolute", top: -106, right: -76, width: 270, height: 270, borderRadius: 135, borderWidth: 2, borderColor: colors.accent, opacity: 0.45 }} />
+      ) : pattern === 1 ? (
+        <View pointerEvents="none" style={{ position: "absolute", top: 25, right: 20, flexDirection: "row", gap: 8, transform: [{ rotate: "-25deg" }], opacity: 0.28 }}>
+          {[70, 105, 82, 120].map((height) => <View key={height} style={{ width: 12, height, borderRadius: 8, backgroundColor: colors.accent }} />)}
+        </View>
+      ) : (
+        <View pointerEvents="none" style={{ position: "absolute", top: 20, right: 17, width: 108, flexDirection: "row", flexWrap: "wrap", gap: 12, opacity: 0.42 }}>
+          {Array.from({ length: 16 }, (_, index) => <View key={index} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />)}
+        </View>
+      )}
+      <View pointerEvents="none" style={{ position: "absolute", bottom: 38, left: -125, width: 250, height: 250, borderRadius: 125, borderWidth: 2, borderColor: colors.accent, opacity: 0.24 }} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -202,7 +231,7 @@ export function Screen({
         {scroll ? (
           <ScrollView
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: compact ? 20 : 24, paddingBottom: 40, gap: compact ? 16 : 24 }}
+            contentContainerStyle={{ padding: compact ? 20 : 24, paddingBottom: 40 }}
             refreshControl={
               refresh ? (
                 <RefreshControl
@@ -213,14 +242,16 @@ export function Screen({
               ) : undefined
             }
           >
-            {header}
-            {children}
+            <Animated.View style={[{ gap: compact ? 16 : 24 }, entranceStyle]}>
+              {header}
+              {children}
+            </Animated.View>
           </ScrollView>
         ) : (
-          <View style={{ flex: 1 }}>
+          <Animated.View style={[{ flex: 1 }, entranceStyle]}>
             <View style={{ padding: 16 }}>{header}</View>
             {children}
-          </View>
+          </Animated.View>
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>

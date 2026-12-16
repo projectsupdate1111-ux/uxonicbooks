@@ -4,13 +4,11 @@ import { Image, Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import {
   BadgePercent,
-  Bell,
   Building2,
   ChevronRight,
   Crown,
   HelpCircle,
   LockKeyhole,
-  Settings,
   UserRound,
   Users,
   type LucideIcon,
@@ -158,22 +156,11 @@ export function ProfileScreen() {
       </View>
 
       <Card style={{ padding: 0, gap: 0, overflow: "hidden" }}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 15, paddingBottom: 7 }}>
-          <Text medium size="title">Your information</Text>
-        </View>
         <AccountRow title="Personal Details" description="Name and phone" Icon={UserRound} onPress={() => setShowDetails((current) => !current)} />
         <AccountRow title="Organisation" description="Business information" Icon={Building2} onPress={() => router.push({ pathname: "/(app)/settings-detail", params: { section: "organisation" } })} />
-        <AccountRow title="Notifications" Icon={Bell} onPress={() => router.push("/(app)/notifications")} last />
+        <AccountRow title="Security" description="Password and devices" Icon={LockKeyhole} onPress={() => router.push({ pathname: "/(app)/settings-detail", params: { section: "security" } })} last />
       </Card>
       {showDetails && <MyProfileSettings />}
-
-      <Card style={{ padding: 0, gap: 0, overflow: "hidden" }}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 15, paddingBottom: 7 }}>
-          <Text medium size="title">Account & support</Text>
-        </View>
-        <AccountRow title="Security" description="Password and devices" Icon={LockKeyhole} onPress={() => router.push({ pathname: "/(app)/settings-detail", params: { section: "security" } })} />
-        <AccountRow title="Settings" description="Workspace preferences" Icon={Settings} onPress={() => router.push("/(app)/(tabs)/settings")} last />
-      </Card>
 
       <Pressable
         accessibilityRole="button"

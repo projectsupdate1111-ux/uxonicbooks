@@ -124,6 +124,7 @@ function BusinessPicker({
 }
 function WorkspaceContent() {
   const router = useRouter();
+  const { session } = useAuth();
   const context = useWorkspacesContext();
   const create = useCreateWorkspace();
   const [creating, setCreating] = useState(false);
@@ -177,10 +178,18 @@ function WorkspaceContent() {
           ) : (
             <>
               {context.workspaces.data?.length === 0 && (
-                <EmptyState
-                  title="Create your first workspace"
-                  description="Connect your business to the same UXONIC account you use on the web."
-                />
+                <>
+                  <EmptyState
+                    title="No workspace found for this account"
+                    description={`Signed in as ${session?.user.email ?? "unknown"}. Use the same account as your UXONIC website workspace, or refresh the list.`}
+                  />
+                  <Button
+                    title="Refresh workspaces"
+                    variant="secondary"
+                    loading={context.workspaces.isFetching}
+                    onPress={() => { void context.workspaces.refetch(); }}
+                  />
+                </>
               )}
               {context.workspaces.data?.map((item) => (
                 <ListItem

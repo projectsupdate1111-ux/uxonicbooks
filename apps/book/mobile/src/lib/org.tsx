@@ -10,6 +10,7 @@ import { useAccess, useWorkspaces } from "@/modules/core/api";
 import type { Workspace } from "@/modules/core/contracts";
 import { accessHelpers } from "./access";
 import { useAuth } from "./auth";
+import { requestWelcomeEmail } from "./accountEmail";
 function useWorkspaceState() {
   const { session } = useAuth();
   const userId = session?.user.id;
@@ -38,6 +39,11 @@ function useWorkspaceState() {
       workspaces.data?.[0])
     : undefined;
   const access = useAccess(userId, workspace?.id);
+  useEffect(() => {
+    if (userId && workspace?.id && access.data) {
+      void requestWelcomeEmail(userId);
+    }
+  }, [userId, workspace?.id, access.data]);
   const select = async (item: Workspace) => {
     setSelection(item.id);
     if (userId)

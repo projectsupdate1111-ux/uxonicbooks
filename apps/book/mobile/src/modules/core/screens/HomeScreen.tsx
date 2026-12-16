@@ -1,4 +1,5 @@
-import { Image, Pressable, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, Easing, Image, Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import {
   ArrowRight,
@@ -89,16 +90,47 @@ export function HomeScreen() {
   const days = daysRemaining(current.status === "trialing" ? current.trial_ends_at : current.current_period_end);
   const enabledItems = overviewItems.filter((item) => org.hasModule(item.module));
   const firstName = name.trim().split(/\s+/)[0];
+  const [ribbonMotion] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const motion = Animated.loop(
+      Animated.sequence([
+        Animated.timing(ribbonMotion, {
+          toValue: 1,
+          duration: 3400,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(ribbonMotion, {
+          toValue: 0,
+          duration: 3400,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    motion.start();
+    return () => motion.stop();
+  }, [ribbonMotion]);
   return (
     <Screen title="Home" hideTitle compact>
       <View style={{ minHeight: 224, borderRadius: 27, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, padding: 20, overflow: "hidden", justifyContent: "center" }}>
         <View pointerEvents="none" style={{ position: "absolute", width: 216, height: 216, right: -83, top: -108, borderRadius: 108, borderWidth: 2, borderColor: colors.accent }} />
         <View pointerEvents="none" style={{ position: "absolute", width: 164, height: 164, right: -57, top: -80, borderRadius: 82, borderWidth: 1, borderColor: colors.accent }} />
-        <Image
+        <Animated.Image
           pointerEvents="none"
           source={require("../../../../assets/brand-ribbon.png")}
           resizeMode="contain"
-          style={{ position: "absolute", right: -38, bottom: -43, width: 180, height: 176, opacity: 0.85 }}
+          style={{
+            position: "absolute",
+            right: -38,
+            bottom: -43,
+            width: 180,
+            height: 176,
+            opacity: 0.85,
+            transform: [{
+              translateY: ribbonMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }),
+            }],
+          }}
         />
         <View style={{ alignSelf: "flex-start", borderRadius: 99, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, marginBottom: 14 }}>
           <Text medium style={{ fontSize: 11, letterSpacing: 1 }}>YOUR WORKSPACE</Text>

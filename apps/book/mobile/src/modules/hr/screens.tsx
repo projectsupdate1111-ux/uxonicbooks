@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { UsersRound, CalendarCheck, Umbrella, UserRound, CalendarDays, Wallet, SlidersHorizontal } from "lucide-react-native";
-import { MetricStrip, SectionHeading, ActionPill, QuickGrid, DashboardList, DashboardRow } from "@/modules/core/components/ModuleDashboard";
+import { DashboardHero, DashboardEmpty, MetricStrip, SectionHeading, ActionPill, QuickGrid, DashboardList, DashboardRow } from "@/modules/core/components/ModuleDashboard";
 import {
   Button,
   Card,
@@ -57,6 +57,7 @@ export function HrHome() {
   const check = useCheckAttendance(org.id);
   const go = (path: "employees" | "settings" | "leave" | "payslips") => router.push(("/(app)/hr/" + path) as "/(app)/hr/employees");
   return <Screen title="HR" dashboardHeader compact><QueryState query={overview}>{(x) => <View style={{ gap: 14 }}>
+    <DashboardHero module="HR" title="Your team, in sync." description="Attendance, leave and people in one view." Icon={UsersRound} />
     <MetricStrip items={[
       { label: "Employees", value: String(x.team?.headcount ?? employees.data?.total ?? 0), Icon: UsersRound, onPress: () => go("employees") },
       { label: "Present Today", value: String(x.team?.present ?? 0), Icon: CalendarCheck, onPress: () => router.push("/(app)/hr/attendance") },
@@ -66,7 +67,7 @@ export function HrHome() {
     {check.isError && <ErrorState error={check.error} />}
     <View><SectionHeading title="Employee List" onPress={() => go("employees")} /><DashboardList>
       {employees.data?.rows.slice(0, 3).map((employee) => <DashboardRow key={employee.id} title={employee.full_name} subtitle={employee.designation || employee.employee_code || "Employee"} Icon={UserRound} onPress={() => router.push({ pathname: "/(app)/hr/employee", params: { id: employee.id } })} />)}
-      {employees.data?.rows.length === 0 && <Text>No employees yet</Text>}
+      {employees.data?.rows.length === 0 && <DashboardEmpty message="Your team will appear here." Icon={UsersRound} />}
       {employees.isError && <Text>Could not load employees</Text>}
     </DashboardList></View>
     <QuickGrid items={[

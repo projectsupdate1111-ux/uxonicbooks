@@ -15,7 +15,6 @@ import {
   LogOut,
   Package,
   Receipt,
-  Settings,
   UserCheck,
   Users,
   X,
@@ -47,7 +46,7 @@ export function NavigationShell({ children }: PropsWithChildren) {
   const employee = useEmployeeLink(org.org.id, org.hasModule("hr"));
   const actions = allowedActions(org.access, employee.data === true);
   const go = (
-    destination: "home" | "settings" | "subscription" | "support",
+    destination: "home" | "subscription" | "support",
     module?: string,
   ) => {
     setDrawer(false);
@@ -194,12 +193,6 @@ export function NavigationShell({ children }: PropsWithChildren) {
                     marginHorizontal: 12,
                   }}
                 />
-                {drawerLink(
-                  "Settings",
-                  Settings,
-                  () => go("settings"),
-                  pathname === "/settings",
-                )}
                 {drawerLink(
                   "Help & Support",
                   HelpCircle,

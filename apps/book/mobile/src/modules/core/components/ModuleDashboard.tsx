@@ -4,13 +4,45 @@ import { ArrowRight, type LucideIcon } from "lucide-react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { Text } from "@/components/ui";
 
+export function DashboardHero({ module, title, description, Icon }: { module: string; title: string; description: string; Icon: LucideIcon }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ minHeight: 132, padding: 19, borderRadius: 23, backgroundColor: colors.ink, overflow: "hidden", justifyContent: "center" }}>
+      <View pointerEvents="none" style={{ position: "absolute", right: -31, top: -59, width: 175, height: 175, borderRadius: 88, borderWidth: 2, borderColor: colors.accent, opacity: 0.75 }} />
+      <View pointerEvents="none" style={{ position: "absolute", right: -9, top: -38, width: 132, height: 132, borderRadius: 66, borderWidth: 1, borderColor: colors.accent, opacity: 0.5 }} />
+      <View pointerEvents="none" style={{ position: "absolute", right: 13, bottom: -17, width: 73, height: 73, borderRadius: 22, backgroundColor: colors.accent, transform: [{ rotate: "-12deg" }], alignItems: "center", justifyContent: "center" }}>
+        <Icon color={colors.onAccent} size={35} strokeWidth={1.7} />
+      </View>
+      <Text medium style={{ color: colors.accent, fontSize: 11, letterSpacing: 1.5 }}>{module.toUpperCase()} / WORKSPACE</Text>
+      <Text medium style={{ color: colors.onInk, fontSize: 22, lineHeight: 27, marginTop: 8, maxWidth: "76%" }}>{title}</Text>
+      <Text numberOfLines={2} style={{ color: colors.onInk, opacity: 0.7, fontSize: 11, lineHeight: 16, marginTop: 5, maxWidth: "70%" }}>{description}</Text>
+    </View>
+  );
+}
+
+export function DashboardEmpty({ message, Icon }: { message: string; Icon: LucideIcon }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ minHeight: 85, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 10 }}>
+      <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
+        <Icon color={colors.text} size={20} strokeWidth={1.7} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text medium style={{ fontSize: 13 }}>Nothing here yet</Text>
+        <Text size="caption" tone="muted">{message}</Text>
+      </View>
+    </View>
+  );
+}
+
 export function MetricStrip({ items }: { items: { label: string; value: string; Icon: LucideIcon; onPress?: () => void }[] }) {
   const { colors } = useTheme();
   return <View style={{ flexDirection: "row", gap: 7, width: "100%" }}>
-    {items.map(({ label, value, Icon, onPress }) => <Pressable key={label} accessibilityRole={onPress ? "button" : undefined} accessibilityLabel={`${label}: ${value}`} onPress={onPress} disabled={!onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 101, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 3, paddingVertical: 10, borderRadius: 17, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, shadowColor: colors.ink, shadowOpacity: 0.05, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 2, opacity: pressed ? 0.7 : 1 })}>
+    {items.map(({ label, value, Icon, onPress }) => <Pressable key={label} accessibilityRole={onPress ? "button" : undefined} accessibilityLabel={`${label}: ${value}`} onPress={onPress} disabled={!onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 114, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 3, paddingVertical: 10, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, shadowColor: colors.ink, shadowOpacity: 0.05, shadowRadius: 7, shadowOffset: { width: 0, height: 3 }, elevation: 2, opacity: pressed ? 0.7 : 1 })}>
       <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}><Icon color={colors.onAccent} size={18} strokeWidth={1.8} /></View>
       <Text medium numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 17, lineHeight: 22, textAlign: "center" }}>{value}</Text>
       <Text numberOfLines={2} style={{ fontSize: 10, lineHeight: 13, textAlign: "center", color: colors.body }}>{label}</Text>
+      <View style={{ width: 25, height: 3, borderRadius: 2, backgroundColor: colors.accent, marginTop: 4 }} />
     </Pressable>)}
   </View>;
 }
@@ -31,7 +63,7 @@ export function ActionPill({ title, Icon, onPress, disabled = false }: { title: 
 export function QuickGrid({ items }: { items: { title: string; Icon: LucideIcon; onPress: () => void }[] }) {
   const { colors } = useTheme();
   return <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-    {items.map(({ title, Icon, onPress }) => <Pressable key={title} accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => ({ width: "31%", minHeight: 69, flexGrow: 1, borderRadius: 15, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", gap: 5, padding: 6, opacity: pressed ? 0.7 : 1 })}><View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}><Icon color={colors.text} size={17} strokeWidth={1.8} /></View><Text numberOfLines={2} style={{ fontSize: 10, lineHeight: 13, textAlign: "center" }}>{title}</Text></Pressable>)}
+    {items.map(({ title, Icon, onPress }) => <Pressable key={title} accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => ({ width: "48%", minHeight: 92, flexGrow: 1, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, justifyContent: "space-between", padding: 12, opacity: pressed ? 0.7 : 1 })}><View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}><Icon color={colors.text} size={18} strokeWidth={1.8} /></View><ArrowRight color={colors.muted} size={14} /></View><Text medium numberOfLines={2} style={{ fontSize: 12, lineHeight: 16 }}>{title}</Text></Pressable>)}
   </View>;
 }
 
@@ -50,8 +82,9 @@ export function DashboardRow({ title, subtitle, right, onPress, Icon }: { title:
 }
 
 export function compactMoney(amount: number) {
-  if (amount >= 10_000_000) return `₹${(amount / 10_000_000).toFixed(1)}Cr`;
-  if (amount >= 100_000) return `₹${(amount / 100_000).toFixed(1)}L`;
-  if (amount >= 1_000) return `₹${(amount / 1_000).toFixed(1)}K`;
-  return `₹${Math.round(amount)}`;
+  const rupee = String.fromCharCode(0x20b9);
+  if (amount >= 10_000_000) return rupee + (amount / 10_000_000).toFixed(1) + "Cr";
+  if (amount >= 100_000) return rupee + (amount / 100_000).toFixed(1) + "L";
+  if (amount >= 1_000) return rupee + (amount / 1_000).toFixed(1) + "K";
+  return rupee + Math.round(amount);
 }
