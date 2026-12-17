@@ -14,15 +14,15 @@ export function ListItem({
   icon?: LucideIcon;
   onPress?: () => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
   const content = (
     <Card
       style={{
         flexDirection: "row",
         alignItems: "center",
-        minHeight: 64,
-        gap: 14,
-        paddingVertical: 14,
+        minHeight: editorial ? 68 : 64,
+        gap: editorial ? 12 : 14,
+        paddingVertical: editorial ? 12 : 14,
       }}
     >
       {Icon && (
@@ -30,13 +30,13 @@ export function ListItem({
           style={{
             width: 40,
             height: 40,
-            borderRadius: 12,
-            backgroundColor: colors.surface2,
+            borderRadius: editorial ? 20 : 12,
+            backgroundColor: editorial ? colors.accent : colors.surface2,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <Icon color={colors.text} size={20} strokeWidth={1.75} />
+          <Icon color={editorial ? colors.onAccent : colors.text} size={20} strokeWidth={1.75} />
         </View>
       )}
       <View style={{ flex: 1, gap: 2 }}>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
+import { UsersRound, ContactRound, Building2, GitBranch, ListTodo } from "lucide-react-native";
 import {
   Button,
   Card,
@@ -115,6 +116,7 @@ export function CrmList({ kind }: { kind: CrmKind }) {
         }
         render={(x) => (
           <ListItem
+            icon={kind === "leads" ? UsersRound : kind === "contacts" ? ContactRound : kind === "companies" ? Building2 : kind === "deals" ? GitBranch : ListTodo}
             title={"name" in x ? x.name : x.title}
             description={
               "value" in x

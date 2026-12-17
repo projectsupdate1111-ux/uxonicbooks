@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start --dev-client --lan",
+    "start": "expo start --go --lan",
     "start:dev-client": "expo start --dev-client --lan",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -12,7 +12,7 @@
     "lint": "eslint . --max-warnings=0",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:ui": "node tests/ui-smoke.mjs",
-    "start:tunnel": "expo start --dev-client --tunnel",
+    "start:tunnel": "expo start --go --tunnel",
     "web": "expo start --web --lan"
   },
   "dependencies": {

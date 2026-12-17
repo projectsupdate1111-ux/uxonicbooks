@@ -1,7 +1,5 @@
-import { useEffect, useState, type PropsWithChildren } from "react";
+import { useState, type PropsWithChildren } from "react";
 import {
-  Animated,
-  Easing,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -28,6 +26,8 @@ export function Screen({
   hideTitle = false,
   compact = false,
   dashboardHeader = false,
+  hideHeader = false,
+  backgroundColor,
 }: PropsWithChildren<{
   title: string;
   back?: boolean;
@@ -37,29 +37,15 @@ export function Screen({
   hideTitle?: boolean;
   compact?: boolean;
   dashboardHeader?: boolean;
+  hideHeader?: boolean;
+  backgroundColor?: string;
 }>) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const shell = useShell();
   const workspace = useWorkspacesContext();
   const [busy, setBusy] = useState(false);
-  const [entrance] = useState(() => new Animated.Value(0));
-  const pattern = [...title].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 3;
-  useEffect(() => {
-    const motion = Animated.timing(entrance, {
-      toValue: 1,
-      duration: 360,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    });
-    motion.start();
-    return () => motion.stop();
-  }, [entrance]);
-  const entranceStyle = {
-    opacity: entrance,
-    transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
-  };
   const refresh =
     onRefresh ??
     (shell
@@ -70,14 +56,28 @@ export function Screen({
       : undefined);
   const header = (
     <View style={{ gap: 14 }}>
-      {dashboardHeader ? (
+      {dashboardHeader && editorial ? (
+        <View style={{ gap: 18, paddingTop: 2 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.canGoBack() ? router.back() : router.replace("/(app)/(tabs)/home")} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><ChevronLeft color={colors.text} size={21} /></Pressable>
+              <Text medium style={{ fontSize: 13, color: colors.body }}>{title} workspace</Text>
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => router.push("/(app)/notifications")} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><Bell color={colors.text} size={19} /></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push("/(app)/profile")} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}><UserRound color={colors.onAccent} size={18} /></Pressable>
+            </View>
+          </View>
+          <View><Text medium style={{ fontSize: 35, lineHeight: 39, letterSpacing: -1.5 }}>Your</Text><Text medium style={{ fontSize: 35, lineHeight: 39, letterSpacing: -1.5 }}>Dashboard</Text></View>
+        </View>
+      ) : dashboardHeader ? (
         <View style={{ minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "space-between", overflow: "hidden" }}>
-          <View pointerEvents="none" style={{ position: "absolute", width: 150, height: 150, right: -35, top: -105, borderRadius: 75, borderWidth: 2, borderColor: colors.accent, opacity: 0.5 }} />
+          {!editorial && <View pointerEvents="none" style={{ position: "absolute", width: 150, height: 150, right: -35, top: -105, borderRadius: 75, borderWidth: 2, borderColor: colors.accent, opacity: 0.5 }} />}
           <View style={{ flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0, gap: 5 }}>
             <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.canGoBack() ? router.back() : router.replace("/(app)/(tabs)/home")} style={({ pressed }) => ({ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.6 : 1 })}>
               <ChevronLeft color={colors.text} size={22} />
             </Pressable>
-            <Text accessibilityRole="header" medium numberOfLines={1} style={{ fontSize: 21, lineHeight: 28, flexShrink: 1 }}>{title}</Text>
+            <Text accessibilityRole="header" medium numberOfLines={1} style={{ fontSize: editorial ? 23 : 21, lineHeight: 29, flexShrink: 1 }}>{title}</Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
             <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => router.push("/(app)/notifications")} style={{ width: 38, height: 38, alignItems: "center", justifyContent: "center" }}><Bell color={colors.text} size={20} /></Pressable>
@@ -104,9 +104,9 @@ export function Screen({
             style={({ pressed }) => ({
               width: 40,
               height: 40,
-              borderRadius: 20,
+              borderRadius: editorial ? 22 : 20,
               backgroundColor: colors.surface,
-              borderWidth: 1,
+              borderWidth: editorial ? 0 : 1,
               borderColor: colors.border,
               alignItems: "center",
               justifyContent: "center",
@@ -209,21 +209,10 @@ export function Screen({
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
-      style={{ flex: 1, backgroundColor: colors.bg }}
+      style={{ flex: 1, backgroundColor: backgroundColor ?? colors.bg }}
     >
-      <View pointerEvents="none" style={{ position: "absolute", top: -75, right: -55, width: 230, height: 230, borderRadius: 115, backgroundColor: colors.accent, opacity: 0.1 }} />
-      {pattern === 0 ? (
-        <View pointerEvents="none" style={{ position: "absolute", top: -106, right: -76, width: 270, height: 270, borderRadius: 135, borderWidth: 2, borderColor: colors.accent, opacity: 0.45 }} />
-      ) : pattern === 1 ? (
-        <View pointerEvents="none" style={{ position: "absolute", top: 25, right: 20, flexDirection: "row", gap: 8, transform: [{ rotate: "-25deg" }], opacity: 0.28 }}>
-          {[70, 105, 82, 120].map((height) => <View key={height} style={{ width: 12, height, borderRadius: 8, backgroundColor: colors.accent }} />)}
-        </View>
-      ) : (
-        <View pointerEvents="none" style={{ position: "absolute", top: 20, right: 17, width: 108, flexDirection: "row", flexWrap: "wrap", gap: 12, opacity: 0.42 }}>
-          {Array.from({ length: 16 }, (_, index) => <View key={index} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />)}
-        </View>
-      )}
-      <View pointerEvents="none" style={{ position: "absolute", bottom: 38, left: -125, width: 250, height: 250, borderRadius: 125, borderWidth: 2, borderColor: colors.accent, opacity: 0.24 }} />
+      {!backgroundColor && !editorial && <View pointerEvents="none" style={{ position: "absolute", top: -75, right: -55, width: 230, height: 230, borderRadius: 115, backgroundColor: colors.accent, opacity: 0.12 }} />}
+      {!backgroundColor && !editorial && <View pointerEvents="none" style={{ position: "absolute", top: -92, right: -80, width: 265, height: 265, borderRadius: 133, borderWidth: 2, borderColor: colors.accent, opacity: 0.38 }} />}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -231,7 +220,7 @@ export function Screen({
         {scroll ? (
           <ScrollView
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: compact ? 20 : 24, paddingBottom: 40 }}
+            contentContainerStyle={{ padding: editorial ? 20 : compact ? 20 : 24, paddingBottom: 40, gap: editorial ? 18 : compact ? 16 : 24 }}
             refreshControl={
               refresh ? (
                 <RefreshControl
@@ -242,16 +231,14 @@ export function Screen({
               ) : undefined
             }
           >
-            <Animated.View style={[{ gap: compact ? 16 : 24 }, entranceStyle]}>
-              {header}
-              {children}
-            </Animated.View>
+            {!hideHeader && header}
+            {children}
           </ScrollView>
         ) : (
-          <Animated.View style={[{ flex: 1 }, entranceStyle]}>
-            <View style={{ padding: 16 }}>{header}</View>
+          <View style={{ flex: 1 }}>
+            {!hideHeader && <View style={{ padding: 16 }}>{header}</View>}
             {children}
-          </Animated.View>
+          </View>
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>

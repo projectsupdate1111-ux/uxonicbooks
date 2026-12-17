@@ -1,4 +1,5 @@
-import Constants, { ExecutionEnvironment } from "expo-constants";
+import Constants, { AppOwnership } from "expo-constants";
+import { NativeModules } from "react-native";
 import type { CheckoutOrder, PaymentProof } from "./contracts";
 import { requestWebViewCheckout } from "./RazorpayWebViewModal";
 
@@ -11,7 +12,11 @@ interface RazorpayCheckoutModule {
 }
 
 function getRazorpayCheckout(): RazorpayCheckoutModule | null {
-  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+  if (
+    Constants.appOwnership === AppOwnership.Expo ||
+    Constants.expoGoConfig != null ||
+    !NativeModules.RNRazorpayCheckout?.open
+  ) {
     return null;
   }
   try {

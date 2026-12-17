@@ -7,7 +7,7 @@ export function Input({
   invalid,
   ...props
 }: TextInputProps & { invalid?: boolean }) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
   return (
     <TextInput
       {...props}
@@ -15,16 +15,16 @@ export function Input({
       selectionColor={colors.accent}
       style={[
         {
-          minHeight: 48,
+          minHeight: editorial ? 51 : 48,
           paddingHorizontal: 16,
           paddingVertical: 12,
           borderWidth: 1,
           borderColor: invalid ? colors.danger : colors.border,
-          borderRadius: radius.control,
+          borderRadius: editorial ? 18 : radius.control,
           backgroundColor: colors.surface2,
           color: colors.text,
           fontFamily: typography.regular,
-          fontSize: 16,
+          fontSize: editorial ? 15 : 16,
         },
         style,
       ]}

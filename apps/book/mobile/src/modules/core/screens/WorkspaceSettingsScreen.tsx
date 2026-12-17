@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen } from "../components/Screen";
@@ -16,7 +17,7 @@ import { formatLabel } from "@/lib/format";
 import { businessTypes } from "../contracts";
 import { INDIAN_STATES } from "@/domain/india";
 import { useBillingReferences } from "@/modules/billing/api";
-import { Building2, ChevronRight, CreditCard, LockKeyhole, Package, SlidersHorizontal } from "lucide-react-native";
+import { ArrowLeft, Building2, ChevronRight, CreditCard, LockKeyhole, MoreVertical, Package, SlidersHorizontal } from "lucide-react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 
 const features = [
@@ -127,10 +128,32 @@ const settingsMenu = [
 export function SettingsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
+  const { org } = useOrg();
   return (
-    <Screen title="Settings" compact>
-      <Text tone="muted">Manage your workspace and account.</Text>
-      <Card style={{ padding: 0, gap: 0, overflow: "hidden" }}>
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.surface }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 42 }} showsVerticalScrollIndicator={false}>
+        <View style={{ backgroundColor: colors.surface2, minHeight: 164, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.canGoBack() ? router.back() : router.replace("/(app)/(tabs)/home")} style={{ width: 36, height: 36, justifyContent: "center" }}>
+              <ArrowLeft color={colors.text} size={24} strokeWidth={2} />
+            </Pressable>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 13 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={() => router.push("/(app)/support")} style={{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 24, paddingHorizontal: 14, paddingVertical: 6 }}>
+                <Text medium style={{ color: colors.violet, fontSize: 13 }}>Help</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push("/(app)/profile")} style={{ padding: 5 }}>
+                <MoreVertical color={colors.text} size={22} />
+              </Pressable>
+            </View>
+          </View>
+          <View style={{ gap: 2 }}>
+            <Text medium style={{ color: colors.text, fontSize: 23, lineHeight: 32 }}>Settings</Text>
+            <Text style={{ color: colors.body, fontSize: 14 }} numberOfLines={1}>{org.name}</Text>
+          </View>
+        </View>
+
+        <View style={{ paddingHorizontal: 16, paddingTop: 20, gap: 16 }}>
+          <View style={{ borderColor: colors.border, borderWidth: 1, borderRadius: 22, paddingHorizontal: 14, overflow: "hidden" }}>
         {settingsMenu.map((item, index) => {
           const Icon = item.icon;
           return (
@@ -140,30 +163,26 @@ export function SettingsScreen() {
               accessibilityLabel={item.label}
               onPress={() => router.push({ pathname: "/(app)/settings-detail", params: { section: item.value } })}
               style={({ pressed }) => ({
-                minHeight: 76,
+                minHeight: 55,
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 14,
-                paddingHorizontal: 16,
-                paddingVertical: 12,
+                gap: 15,
                 borderBottomWidth: index === settingsMenu.length - 1 ? 0 : 1,
                 borderBottomColor: colors.border,
                 opacity: pressed ? 0.65 : 1,
               })}
             >
-              <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
-                <Icon color={colors.text} size={21} strokeWidth={1.8} />
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text medium>{item.label}</Text>
-                <Text size="caption" tone="muted">{item.description}</Text>
-              </View>
-              <ChevronRight color={colors.muted} size={19} />
+              <Icon color={colors.text} size={21} strokeWidth={1.8} />
+              <View style={{ flex: 1 }}><Text style={{ color: colors.body, fontSize: 14 }}>{item.label}</Text></View>
+              <ChevronRight color={colors.muted} size={18} />
             </Pressable>
           );
         })}
-      </Card>
-    </Screen>
+          </View>
+          <Text tone="muted" style={{ fontSize: 12, textAlign: "center" }}>Manage your workspace and account</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -171,17 +190,36 @@ export function SettingsDetailScreen() {
   const { section } = useLocalSearchParams<{ section?: string }>();
   const { access } = useOrg();
   const router = useRouter();
+  const { colors } = useTheme();
   const current = settingsMenu.find((item) => item.value === section);
   if (!current) {
     return <Screen title="Settings" back compact><Text>Setting not found.</Text></Screen>;
   }
+  const Icon = current.icon;
   return (
-    <Screen title={current.label} back compact>
-      {section === "organisation" && <OrganisationSettings />}
-      {section === "business" && <BusinessSettings />}
-      {section === "billing" && <BillingDefaultsSettings />}
-      {section === "subscription" && <Card><Text medium size="title">{access.subscription.plan_name}</Text><Text>{formatLabel(access.subscription.status)}</Text><Text tone="muted">See plans and billing history in Plans.</Text><Button title="Open Plans & Billing History" onPress={() => router.push("/(app)/(tabs)/orders")} /></Card>}
-      {section === "security" && <SecuritySettings />}
-    </Screen>
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12, flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back to settings" onPress={() => router.canGoBack() ? router.back() : router.replace("/(app)/settings")} style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.65 : 1 })}>
+          <ArrowLeft color={colors.text} size={22} strokeWidth={1.8} />
+        </Pressable>
+        <Text medium style={{ color: colors.body, fontSize: 13 }}>Account settings</Text>
+      </View>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 48, gap: 20 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 16, minHeight: 74 }}>
+            <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}><Icon color={colors.text} size={27} strokeWidth={1.7} /></View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text accessibilityRole="header" medium style={{ color: colors.text, fontSize: 26, lineHeight: 32, letterSpacing: -0.8 }}>{current.label}</Text>
+              <Text style={{ color: colors.body, fontSize: 13, lineHeight: 19 }}>{current.description}</Text>
+            </View>
+          </View>
+          {section === "organisation" && <OrganisationSettings />}
+          {section === "business" && <BusinessSettings />}
+          {section === "billing" && <BillingDefaultsSettings />}
+          {section === "subscription" && <Card><Text medium size="title">{access.subscription.plan_name}</Text><Text>{formatLabel(access.subscription.status)}</Text><Text tone="muted">See plans and billing history in Orders.</Text><Button title="View Plans & Billing History" onPress={() => router.push("/(app)/(tabs)/orders")} /></Card>}
+          {section === "security" && <SecuritySettings />}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

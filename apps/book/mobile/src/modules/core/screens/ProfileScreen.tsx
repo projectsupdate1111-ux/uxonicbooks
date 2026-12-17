@@ -1,107 +1,20 @@
 import { useState } from "react";
 import Constants from "expo-constants";
-import { Image, Pressable, View } from "react-native";
+import { Linking, Pressable, ScrollView, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
-  BadgePercent,
-  Building2,
-  ChevronRight,
-  Crown,
-  HelpCircle,
-  LockKeyhole,
-  UserRound,
-  Users,
-  type LucideIcon,
+  ArrowLeft, Bell, ChevronDown, ChevronRight, CreditCard, FileText,
+  Headphones, LogOut, MoreVertical, ReceiptText, Settings, ShieldCheck,
+  UserRound, Users, Wallet, type LucideIcon,
 } from "lucide-react-native";
 import { useAuth } from "@/lib/auth";
 import { useOrg } from "@/lib/org";
 import { useTheme } from "@/theme/ThemeProvider";
 import { friendlyError } from "@/lib/errors";
-import { Card, ErrorState, Skeleton, Text, useToast } from "@/components/ui";
+import { ErrorState, Skeleton, Text, useToast } from "@/components/ui";
 import { useProfile, signOut } from "../api";
-import { Screen } from "../components/Screen";
 import { MyProfileSettings } from "./WorkspaceSettingsScreen";
-
-function AccountRow({
-  title,
-  description,
-  Icon,
-  onPress,
-  last = false,
-}: {
-  title: string;
-  description?: string;
-  Icon: LucideIcon;
-  onPress: () => void;
-  last?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 69,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 13,
-        paddingHorizontal: 15,
-        paddingVertical: 11,
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: colors.border,
-        opacity: pressed ? 0.68 : 1,
-      })}
-    >
-      <View style={{ width: 39, height: 39, borderRadius: 13, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
-        <Icon color={colors.text} size={20} strokeWidth={1.8} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text medium>{title}</Text>
-        {!!description && <Text size="caption" tone="muted">{description}</Text>}
-      </View>
-      <ChevronRight color={colors.muted} size={19} />
-    </Pressable>
-  );
-}
-
-function AccountShortcut({
-  title,
-  Icon,
-  onPress,
-}: {
-  title: string;
-  Icon: LucideIcon;
-  onPress: () => void;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flex: 1,
-        minWidth: 0,
-        minHeight: 98,
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 8,
-        padding: 9,
-        borderRadius: 18,
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
-        opacity: pressed ? 0.68 : 1,
-      })}
-    >
-      <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}>
-        <Icon color={colors.onAccent} size={21} strokeWidth={1.9} />
-      </View>
-      <Text size="caption" medium numberOfLines={2} style={{ textAlign: "center" }}>{title}</Text>
-    </Pressable>
-  );
-}
 
 export function ProfileScreen() {
   const { session } = useAuth();
@@ -110,86 +23,110 @@ export function ProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const toast = useToast();
-  const [imageFailed, setImageFailed] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
   const metadata = session?.user.user_metadata;
-  const name =
-    profile.data?.full_name ||
+  const name = profile.data?.full_name ||
     (typeof metadata?.full_name === "string" ? metadata.full_name : "Your profile");
-  const email = profile.data?.email || session?.user.email || "";
-  const avatar =
-    profile.data?.avatar_url ||
-    (typeof metadata?.avatar_url === "string" ? metadata.avatar_url : null);
-  const initials = name.split(" ").map((part: string) => part[0]).slice(0, 2).join("").toUpperCase();
+  const contact = profile.data?.phone || profile.data?.email || session?.user.email || "";
+  const plan = org.access.subscription.plan_name || "UXONIC Books";
+  const go = (path: Parameters<typeof router.push>[0]) => router.push(path);
+  const openWebsite = (url: string) => {
+    void Linking.openURL(url).catch(() => toast("Unable to open website link"));
+  };
+  const logOut = () => {
+    setLoggingOut(true);
+    void signOut().catch((error) => {
+      toast(friendlyError(error));
+      setLoggingOut(false);
+    });
+  };
+  const quickItems: { label: string; icon: LucideIcon; onPress: () => void }[] = [
+    { label: "My\nProfile", icon: UserRound, onPress: () => setShowEdit((value) => !value) },
+    { label: "Payment", icon: Wallet, onPress: () => go("/(app)/(tabs)/payments") },
+    { label: "Invoice", icon: ReceiptText, onPress: () => go("/(app)/billing/invoices") },
+    { label: "My\nPlan", icon: CreditCard, onPress: () => go("/(app)/subscription") },
+  ];
+  const menuItems: { label: string; icon: LucideIcon; onPress: () => void }[] = [
+    { label: "Account settings", icon: Settings, onPress: () => go("/(app)/settings") },
+    { label: "Team members", icon: Users, onPress: () => go("/(app)/members") },
+    { label: "Billing history", icon: FileText, onPress: () => go("/(app)/subscription") },
+    { label: "Notifications", icon: Bell, onPress: () => go("/(app)/notifications") },
+    { label: "Help & support", icon: Headphones, onPress: () => go("/(app)/support") },
+    { label: "Terms & Conditions", icon: FileText, onPress: () => openWebsite("https://www.uxonicdigital.com/terms/") },
+    { label: "Privacy Policy", icon: ShieldCheck, onPress: () => openWebsite("https://www.uxonicdigital.com/privacy/") },
+    { label: "Log out", icon: LogOut, onPress: logOut },
+  ];
 
   return (
-    <Screen title="Profile" back compact>
-      {profile.isPending && <Skeleton />}
-      {profile.isError && (
-        <ErrorState error={profile.error} onRetry={() => { void profile.refetch(); }} />
-      )}
-      <View style={{ minHeight: 252, borderRadius: 30, backgroundColor: colors.surface2, overflow: "hidden", alignItems: "center", justifyContent: "center", paddingHorizontal: 18, paddingVertical: 24, gap: 8 }}>
-        <View pointerEvents="none" style={{ position: "absolute", top: -125, left: -60, width: 340, height: 250, borderRadius: 160, backgroundColor: colors.accent, opacity: 0.67 }} />
-        <View pointerEvents="none" style={{ position: "absolute", top: -85, right: -85, width: 220, height: 220, borderRadius: 110, backgroundColor: colors.accent, opacity: 0.32 }} />
-        {avatar && /^https:\/\//.test(avatar) && !imageFailed ? (
-          <Image source={{ uri: avatar }} accessibilityLabel="Profile photo" style={{ width: 94, height: 94, borderRadius: 47, borderWidth: 3, borderColor: colors.surface }} onError={() => setImageFailed(true)} />
-        ) : (
-          <View style={{ width: 94, height: 94, borderRadius: 47, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: colors.surface }}>
-            <Text size="heading" medium style={{ color: colors.text }}>{initials || "U"}</Text>
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.surface }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 42 }} showsVerticalScrollIndicator={false}>
+        <View style={{ backgroundColor: colors.surface2, minHeight: 164, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.canGoBack() ? router.back() : router.replace("/(app)/(tabs)/home")} style={{ width: 36, height: 36, justifyContent: "center" }}>
+              <ArrowLeft color={colors.text} size={24} strokeWidth={2} />
+            </Pressable>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 13 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={() => go("/(app)/support")} style={{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 24, paddingHorizontal: 14, paddingVertical: 6 }}>
+                <Text medium style={{ color: colors.violet, fontSize: 13 }}>Help</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="More settings" onPress={() => go("/(app)/settings")} style={{ padding: 5 }}>
+                <MoreVertical color={colors.text} size={22} />
+              </Pressable>
+            </View>
           </View>
-        )}
-        <Text size="heading" medium style={{ textAlign: "center", color: colors.text }}>{name}</Text>
-        <Text size="small" tone="body" numberOfLines={1}>{email}</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.ink, borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7 }}>
-          <Crown color={colors.accent} size={15} />
-          <Text size="caption" medium style={{ color: colors.onInk }}>
-            {org.access.role.toUpperCase()} | {org.access.subscription.plan_name}
-          </Text>
+          <View style={{ gap: 2 }}>
+            <Text medium style={{ color: colors.text, fontSize: 23, lineHeight: 32 }} numberOfLines={1}>{name}</Text>
+            <Text style={{ color: colors.body, fontSize: 14 }} numberOfLines={1}>{contact}</Text>
+          </View>
         </View>
-      </View>
 
-      <View style={{ flexDirection: "row", gap: 9 }}>
-        <AccountShortcut title="Plans" Icon={BadgePercent} onPress={() => router.push("/(app)/(tabs)/orders")} />
-        <AccountShortcut title="Team" Icon={Users} onPress={() => router.push("/(app)/members")} />
-        <AccountShortcut title="Need help?" Icon={HelpCircle} onPress={() => router.push("/(app)/support")} />
-      </View>
+        <View style={{ paddingHorizontal: 16, paddingTop: 20, gap: 16 }}>
+          {profile.isPending && <Skeleton />}
+          {profile.isError && <ErrorState error={profile.error} onRetry={() => void profile.refetch()} />}
+          <Pressable accessibilityRole="button" accessibilityLabel="View subscription" onPress={() => go("/(app)/subscription")} style={({ pressed }) => ({ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 22, padding: 11, minHeight: 100, opacity: pressed ? 0.7 : 1 })}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 2 }}>
+              <Text medium style={{ fontSize: 16, color: colors.text }}>UXONIC</Text>
+              <View style={{ backgroundColor: colors.accent, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 2 }}><Text medium style={{ fontSize: 9, color: colors.onAccent }}>BOOKS</Text></View>
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text medium style={{ fontSize: 15, lineHeight: 19 }} numberOfLines={2}>{plan} for your business</Text>
+                <Text tone="muted" style={{ fontSize: 11, marginTop: 2 }}>Manage your plan and benefits</Text>
+              </View>
+              <ChevronDown color={colors.muted} size={20} />
+            </View>
+          </Pressable>
 
-      <Card style={{ padding: 0, gap: 0, overflow: "hidden" }}>
-        <AccountRow title="Personal Details" description="Name and phone" Icon={UserRound} onPress={() => setShowDetails((current) => !current)} />
-        <AccountRow title="Organisation" description="Business information" Icon={Building2} onPress={() => router.push({ pathname: "/(app)/settings-detail", params: { section: "organisation" } })} />
-        <AccountRow title="Security" description="Password and devices" Icon={LockKeyhole} onPress={() => router.push({ pathname: "/(app)/settings-detail", params: { section: "security" } })} last />
-      </Card>
-      {showDetails && <MyProfileSettings />}
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Log out"
-        accessibilityState={{ disabled: loggingOut }}
-        disabled={loggingOut}
-        onPress={() => {
-          setLoggingOut(true);
-          void signOut().catch((error) => {
-            toast(friendlyError(error));
-            setLoggingOut(false);
-          });
-        }}
-        style={({ pressed }) => ({ minHeight: 52, borderRadius: 26, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 })}
-      >
-        <Text medium>{loggingOut ? "Logging out..." : "Log out"}</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Delete account"
-        onPress={() => router.push("/(app)/delete-account")}
-        style={({ pressed }) => ({ minHeight: 48, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.65 : 1 })}
-      >
-        <Text style={{ color: colors.danger, fontSize: 15 }}>Delete account</Text>
-      </Pressable>
-      <View style={{ alignItems: "center", gap: 5, paddingTop: 4, paddingBottom: 38 }}>
-        <Text style={{ color: colors.muted, fontSize: 13 }}>App version {Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? "1.0.0"}</Text>
-        <Text size="caption" tone="muted">UXONIC Books | Designed by UXONIC</Text>
-      </View>
-    </Screen>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {quickItems.map(({ label, icon: Icon, onPress }) => (
+              <Pressable key={label} accessibilityRole="button" accessibilityLabel={label.replace("\n", " ")} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, height: 82, borderRadius: 21, borderColor: colors.border, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 10, alignItems: "flex-start", justifyContent: "space-between", opacity: pressed ? 0.65 : 1 })}>
+                <View style={{ height: 24, justifyContent: "flex-start" }}><Icon color={colors.text} size={22} strokeWidth={1.8} /></View>
+                <View style={{ height: 30, justifyContent: "flex-end" }}>
+                  <Text medium numberOfLines={2} style={{ color: colors.body, fontSize: 11, lineHeight: 15 }}>{label}</Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+          {showEdit && <MyProfileSettings />}
+          <View style={{ borderColor: colors.border, borderWidth: 1, borderRadius: 22, paddingHorizontal: 14, overflow: "hidden" }}>
+            {menuItems.map(({ label, icon: Icon, onPress }, index) => (
+              <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} disabled={label === "Log out" && loggingOut} onPress={onPress} style={({ pressed }) => ({ minHeight: 50, flexDirection: "row", alignItems: "center", gap: 15, borderBottomWidth: index === menuItems.length - 1 ? 0 : 1, borderBottomColor: colors.border, opacity: pressed || (label === "Log out" && loggingOut) ? 0.65 : 1 })}>
+                <Icon color={colors.text} size={21} strokeWidth={1.8} />
+                <Text style={{ flex: 1, color: colors.body, fontSize: 14 }} numberOfLines={1}>{label === "Log out" && loggingOut ? "Logging out..." : label}</Text>
+                <ChevronRight color={colors.muted} size={18} />
+              </Pressable>
+            ))}
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Delete account" onPress={() => go("/(app)/delete-account")} style={({ pressed }) => ({ alignSelf: "center", minHeight: 44, justifyContent: "center", opacity: pressed ? 0.6 : 1 })}>
+            <Text medium style={{ color: colors.danger }}>Delete account</Text>
+          </Pressable>
+          <View style={{ alignItems: "center", gap: 3, paddingTop: 4 }}>
+            <Text tone="muted" style={{ fontSize: 12 }}>App version {Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? "1.0.0"}</Text>
+            <Text tone="muted" style={{ fontSize: 12 }}>UXONIC Books · Designed by UXONIC</Text>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }

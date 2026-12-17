@@ -12,7 +12,10 @@ export function Text({
   medium?: boolean;
   tone?: "text" | "body" | "muted" | "danger";
 }) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
+  const fontSize = editorial
+    ? size === "heading" ? 29 : size === "title" ? 21 : size === "body" ? 15 : typography.size[size]
+    : typography.size[size];
   return (
     <NativeText
       {...props}
@@ -20,8 +23,8 @@ export function Text({
         {
           color: colors[tone],
           fontFamily: medium ? typography.medium : typography.regular,
-          fontSize: typography.size[size],
-          lineHeight: typography.size[size] * 1.4,
+          fontSize,
+          lineHeight: fontSize * (editorial && size === "heading" ? 1.2 : 1.4),
         },
         style,
       ]}

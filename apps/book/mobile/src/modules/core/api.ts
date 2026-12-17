@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import * as WebBrowser from "expo-web-browser";
+import Constants, { AppOwnership } from "expo-constants";
 import { Linking, Platform } from "react-native";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
@@ -102,6 +103,8 @@ export function useResetPassword() {
 export function useGoogleSignIn() {
   return useMutation({
     mutationFn: async () => {
+      if (Constants.appOwnership === AppOwnership.Expo || Constants.expoGoConfig != null)
+        throw new Error("google_expo_go_unsupported");
       const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
       if (Platform.OS === "android" && process.env.EXPO_PUBLIC_GOOGLE_NATIVE_ENABLED === "true") {
         if (!webClientId) throw new Error("google_native_not_configured");
@@ -258,7 +261,7 @@ export function useProfile(userId: string | undefined) {
           unwrap(
             await client()
               .from("profiles")
-              .select("full_name, email, avatar_url")
+              .select("full_name, phone, email, avatar_url")
               .eq("id", userId!)
               .maybeSingle(),
           ),

@@ -11,7 +11,7 @@ export function Chips<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {items.map((item) => (
@@ -28,14 +28,14 @@ export function Chips<T extends string>({
             borderWidth: value === item.value ? 0 : 1,
             borderColor: colors.border,
             backgroundColor:
-              value === item.value ? colors.primary : colors.surface,
+              value === item.value ? (editorial ? colors.accent : colors.primary) : colors.surface,
           }}
         >
           <Text
             size="small"
             medium={value === item.value}
             style={{
-              color: value === item.value ? colors.bg : colors.text,
+              color: value === item.value && !editorial ? colors.bg : colors.text,
             }}
           >
             {item.label}

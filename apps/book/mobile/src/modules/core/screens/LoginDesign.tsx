@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,19 +11,19 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Controller, type Control } from "react-hook-form";
 import {
-  ArrowRight,
   Eye,
   EyeOff,
-  HelpCircle,
-  LockKeyhole,
-  Mail,
   UserRoundPlus,
 } from "lucide-react-native";
-import Svg, { Circle } from "react-native-svg";
 import { Text } from "@/components/ui";
 import { useTheme } from "@/theme/ThemeProvider";
 import { typography } from "@/theme/typography";
+import Svg, { Path } from "react-native-svg";
 import { BrandLogo } from "../components/BrandLogo";
+
+function GoogleMark() {
+  return <Svg width={22} height={22} viewBox="0 0 48 48"><Path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><Path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><Path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" /><Path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></Svg>;
+}
 
 type LoginFields = {
   email: string;
@@ -43,24 +42,20 @@ function LoginInput({
   const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
   const password = name === "password";
-  const Icon = password ? LockKeyhole : Mail;
-  const label = password ? "Password" : "Email";
+  const label = password ? "Password" : "Email Address";
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState }) => (
         <View style={{ gap: 9 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <Icon color={colors.text} size={21} strokeWidth={2} />
-            <Text medium style={{ fontSize: 16 }}>{label}</Text>
-          </View>
+          <Text style={{ fontSize: 14, color: colors.body }}>{label}</Text>
           <View
             style={{
-              minHeight: 52,
+              minHeight: 54,
               borderRadius: 27,
-              backgroundColor: colors.surface2,
-              borderWidth: 1,
+              backgroundColor: colors.surface,
+              borderWidth: fieldState.error ? 1 : 0,
               borderColor: fieldState.error ? colors.danger : colors.border,
               flexDirection: "row",
               alignItems: "center",
@@ -81,7 +76,7 @@ function LoginInput({
               secureTextEntry={password && !visible}
               style={{
                 flex: 1,
-                minHeight: 50,
+                minHeight: 52,
                 color: colors.text,
                 fontFamily: typography.regular,
                 fontSize: 15,
@@ -121,7 +116,7 @@ function LoginAction({
   onPress: () => void;
   disabled?: boolean;
   primary?: boolean;
-  icon?: "google" | "create" | "help";
+  icon?: "google" | "create";
   loading?: boolean;
 }) {
   const { colors } = useTheme();
@@ -135,7 +130,7 @@ function LoginAction({
       style={({ pressed }) => ({
         minHeight: primary ? 56 : 52,
         borderRadius: 29,
-        backgroundColor: primary ? colors.accent : colors.surface,
+        backgroundColor: primary ? colors.ink : colors.surface,
         borderWidth: primary ? 0 : 1,
         borderColor: colors.border,
         flexDirection: "row",
@@ -151,13 +146,11 @@ function LoginAction({
       })}
     >
       {loading && <ActivityIndicator color={colors.onAccent} />}
-      {icon === "google" && <Text medium style={{ color: "#4285F4", fontSize: 23, lineHeight: 28 }}>G</Text>}
+      {icon === "google" && <GoogleMark />}
       {icon === "create" && <UserRoundPlus color={colors.text} size={20} />}
-      {icon === "help" && <HelpCircle color={colors.text} size={20} />}
-      <Text medium style={{ color: primary ? colors.onAccent : colors.text, fontSize: primary ? 18 : 15 }}>
+      <Text medium style={{ color: primary ? colors.onInk : colors.text, fontSize: primary ? 18 : 15 }}>
         {title}
       </Text>
-      {primary && <ArrowRight color={colors.onAccent} size={22} />}
     </Pressable>
   );
 }
@@ -167,6 +160,7 @@ export function LoginDesign({
   onSignIn,
   onGoogle,
   onCreate,
+  onBack,
   onForgot,
   busy,
   configured,
@@ -176,6 +170,7 @@ export function LoginDesign({
   onSignIn: () => void;
   onGoogle: () => void;
   onCreate: () => void;
+  onBack: () => void;
   onForgot: () => void;
   busy: boolean;
   configured: boolean;
@@ -183,57 +178,28 @@ export function LoginDesign({
 }) {
   const { colors } = useTheme();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: 15 }}>
-          <Svg width={230} height={230} style={{ position: "absolute", right: -110, top: -105 }}>
-            <Circle cx={105} cy={100} r={113} fill="none" stroke={colors.accent} strokeWidth={4} />
-          </Svg>
-          <View style={{ alignItems: "center", marginBottom: 16 }}>
-            <BrandLogo stacked ring />
-            <Text medium style={{ fontSize: 28, lineHeight: 35, marginTop: 12, textAlign: "center", letterSpacing: -0.7 }}>
-              Welcome to U<Text medium style={{ color: colors.accent, fontSize: 28 }}>XO</Text>NIC
-            </Text>
-            <Text size="small" tone="body" style={{ marginTop: 5, textAlign: "center" }}>
-              Manage your business. Grow smarter.
-            </Text>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 18, paddingTop: 34, paddingBottom: 32 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><Text style={{ fontSize: 27, lineHeight: 34 }}>‹</Text></Pressable>
+          <View style={{ alignItems: "center", marginTop: 28, marginBottom: 34, gap: 9 }}>
+            <View style={{ marginBottom: 15 }}><BrandLogo /></View>
+            <Text medium style={{ fontSize: 29, lineHeight: 39, letterSpacing: -0.7 }}>Welcome Back</Text>
+            <Text style={{ maxWidth: 310, fontSize: 13, lineHeight: 21, color: colors.body, textAlign: "center" }}>Stay connected by signing in with your email and password to access your account.</Text>
           </View>
-          <View
-            style={{
-              marginHorizontal: 20,
-              paddingHorizontal: 18,
-              paddingTop: 22,
-              paddingBottom: 22,
-              gap: 16,
-              borderRadius: 28,
-              backgroundColor: colors.surface,
-              shadowColor: colors.ink,
-              shadowOpacity: 0.08,
-              shadowRadius: 18,
-              shadowOffset: { width: 0, height: 7 },
-              elevation: 3,
-            }}
-          >
+          <View style={{ flexDirection: "row", gap: 9, marginBottom: 22 }}>
+            <View style={{ flex: 1 }}><LoginAction title="Google" icon="google" disabled={busy || !configured} onPress={onGoogle} /></View>
+            <View style={{ flex: 1 }}><LoginAction title="Create account" icon="create" disabled={busy} onPress={onCreate} /></View>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 22 }}><View style={{ flex: 1, height: 1, backgroundColor: colors.border }} /><Text tone="muted" style={{ fontSize: 13 }}>or</Text><View style={{ flex: 1, height: 1, backgroundColor: colors.border }} /></View>
+          <View style={{ gap: 17 }}>
             <LoginInput control={control} name="email" />
             <LoginInput control={control} name="password" />
-            {!!failure && <Text tone="danger" accessibilityRole="alert">{failure}</Text>}
-            {!configured && (
-              <Text tone="danger">Add the public Supabase values to .env and restart the app.</Text>
-            )}
-            <View style={{ gap: 10, marginTop: 2 }}>
-              <LoginAction title="Sign in" primary loading={busy} disabled={!configured} onPress={onSignIn} />
-              <LoginAction title="Continue with Google" icon="google" disabled={busy || !configured} onPress={onGoogle} />
-              <LoginAction title="Create an account" icon="create" disabled={busy} onPress={onCreate} />
-              <LoginAction title="Forgot password?" icon="help" disabled={busy} onPress={onForgot} />
-            </View>
           </View>
-          <View style={{ height: 190, marginTop: 8, overflow: "hidden" }}>
-            <Image
-              source={require("../../../../assets/brand-ribbon.png")}
-              resizeMode="stretch"
-              style={{ width: "100%", height: 390, position: "absolute", top: -170 }}
-            />
-          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Forgot password" onPress={onForgot} style={{ alignSelf: "flex-end", minHeight: 44, justifyContent: "center" }}><Text style={{ fontSize: 13 }}>Forgot Password?</Text></Pressable>
+          {!!failure && <Text tone="danger" accessibilityRole="alert">{failure}</Text>}
+          {!configured && <Text tone="danger">Add the public Supabase values to .env and restart the app.</Text>}
+          <View style={{ marginTop: 13 }}><LoginAction title="Sign In" primary loading={busy} disabled={!configured} onPress={onSignIn} /></View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

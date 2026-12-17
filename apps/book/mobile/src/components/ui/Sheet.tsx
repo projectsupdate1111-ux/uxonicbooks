@@ -23,7 +23,7 @@ export function Sheet({
   title: string;
   onClose: () => void;
 }>) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   return (
@@ -55,8 +55,8 @@ export function Sheet({
             padding: 24,
             paddingBottom: Math.max(insets.bottom, 24),
             gap: 16,
-            borderTopLeftRadius: radius.card,
-            borderTopRightRadius: radius.card,
+            borderTopLeftRadius: editorial ? 28 : radius.card,
+            borderTopRightRadius: editorial ? 28 : radius.card,
           }}
         >
           <Text accessibilityRole="header" size="title" medium>

@@ -52,7 +52,7 @@ export function DateTimeField({
   timeOnly?: boolean;
   disabled?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(() => parseValue(value, timeOnly));
@@ -96,7 +96,7 @@ export function DateTimeField({
           }}
           style={({ pressed }) => ({
             minHeight: 52,
-            borderRadius: 16,
+            borderRadius: editorial ? 19 : 16,
             borderWidth: 1,
             borderColor: colors.border,
             backgroundColor: colors.surface,

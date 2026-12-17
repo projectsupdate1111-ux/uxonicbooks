@@ -28,6 +28,7 @@ export type Workspace = z.infer<typeof workspaceSchema> & {
 };
 export const profileSchema = z.object({
   full_name: z.string().nullable(),
+  phone: z.string().nullable(),
   email: z.string().nullable(),
   avatar_url: z.string().nullable(),
 });

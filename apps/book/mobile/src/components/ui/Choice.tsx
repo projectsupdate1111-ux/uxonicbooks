@@ -25,7 +25,7 @@ export function Choice({
   disabled?: boolean;
   trigger?: "default" | "filter";
 }) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -56,7 +56,7 @@ export function Choice({
           borderRadius: 25,
           borderWidth: 1,
           borderColor: colors.border,
-          backgroundColor: colors.surface,
+          backgroundColor: editorial ? colors.surface2 : colors.surface,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",

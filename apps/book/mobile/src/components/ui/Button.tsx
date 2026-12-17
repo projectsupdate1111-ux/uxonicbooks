@@ -15,7 +15,7 @@ export function Button({
   loading?: boolean;
   variant?: "accent" | "secondary" | "danger";
 }) {
-  const { colors } = useTheme();
+  const { colors, editorial } = useTheme();
   const foreground =
     variant === "accent"
       ? colors.onAccent
@@ -29,9 +29,9 @@ export function Button({
       disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 50,
+        minHeight: editorial ? 48 : 50,
         paddingHorizontal: 20,
-        paddingVertical: 14,
+        paddingVertical: editorial ? 12 : 14,
         borderRadius: radius.pill,
         alignItems: "center",
         justifyContent: "center",

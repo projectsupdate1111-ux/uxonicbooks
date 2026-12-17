@@ -140,6 +140,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
         }}
         onGoogle={startGoogleSignIn}
         onCreate={() => router.push("/auth/signup")}
+        onBack={() => router.canGoBack() ? router.back() : router.replace("/auth/signup")}
         onForgot={() => router.push("/auth/forgot")}
         busy={busy}
         configured={isBackendConfigured}

@@ -7,6 +7,7 @@ import {
   type PropsWithChildren,
 } from "react";
 import { useColorScheme } from "react-native";
+import { usePathname } from "expo-router";
 import { colors, type ThemeColors } from "./tokens";
 type Preference = "system" | "light" | "dark";
 const Context = createContext<{
@@ -52,7 +53,26 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   );
 }
 export function useTheme() {
+  const pathname = usePathname();
   const value = useContext(Context);
   if (!value) throw new Error("ThemeProvider is required");
-  return value;
+  const editorial = !/(^|\/)(home|profile)(\/|$)/.test(pathname);
+  if (!editorial || value.mode === "dark") return { ...value, editorial };
+  return {
+    ...value,
+    editorial,
+    colors: {
+      ...value.colors,
+      bg: "#EAF0EC",
+      surface: "#F8FBF9",
+      surface2: "#F0F5F1",
+      text: "#17231B",
+      body: "#4F5D53",
+      muted: "#647269",
+      border: "#CBD8CE",
+      primary: "#17231B",
+      ink: "#17231B",
+      onInk: "#F8FBF9",
+    } satisfies ThemeColors,
+  };
 }

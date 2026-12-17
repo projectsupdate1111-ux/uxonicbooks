@@ -41,6 +41,8 @@ export function friendlyError(error: unknown): string {
     return "Your workspace is read-only or you do not have permission for this action.";
   if (/invalid_auth_link|code verifier|expired|flow_state/i.test(message))
     return "This sign-in link has expired or belongs to another device. Request a new link on this device.";
+  if (/google_expo_go_unsupported/i.test(message))
+    return "Google sign-in redirect needs the installed UXONIC app. Expo Go cannot receive this app callback.";
   if (/oauth_callback_missing/i.test(message))
     return "Google sign-in returned without an app session. Check the browser's final URL and try again.";
   if (/oauth_redirect_mismatch/i.test(message))
