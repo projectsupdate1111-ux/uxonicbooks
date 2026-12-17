@@ -489,6 +489,12 @@ export type Database = {
       record_stock_batch: { Args: { p_product: string; p_warehouse: string; p_kind: string; p_quantity: number; p_batch: string; p_expiry: string | null; p_note?: string | null; p_unit_cost?: number | null }; Returns: undefined };
       stock_batches: { Args: { p_org: string; p_product?: string | null; p_days?: number | null }; Returns: { product_id: string; product_name: string; unit: string; warehouse_id: string; warehouse_name: string; batch_no: string | null; expiry_date: string | null; quantity: number }[] };
       instant_bill: { Args: { p_org: string; p_bill: Json }; Returns: Json };
+      counter_scan_open: { Args: { p_org: string }; Returns: { id: string; code: string; expires_at: string } };
+      counter_scan_join: { Args: { p_org: string; p_code: string }; Returns: { id: string; expires_at: string } };
+      counter_scan_add: { Args: { p_org: string; p_session: string; p_barcode: string }; Returns: { name: string } };
+      counter_scan_read: { Args: { p_session: string; p_after?: number }; Returns: { open: boolean; connected: boolean; events: { id: number; product_id: string }[] } };
+      counter_scan_close: { Args: { p_session: string }; Returns: undefined };
+      counter_scan_leave: { Args: { p_session: string }; Returns: undefined };
       add_product_variants: { Args: { p_parent: string; p_variants: Json }; Returns: { ids: string[] } };
       my_account_deletion_preview: { Args: Record<string, never>; Returns: { org_id: string; name: string; slug: string; action: 'delete' | 'leave' | 'blocked' }[] };
       delete_my_account: { Args: { p_confirm: string }; Returns: { deleted_workspaces: string[] } };

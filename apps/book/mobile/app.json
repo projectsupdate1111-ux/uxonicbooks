@@ -63,7 +63,8 @@
           "locationAlwaysAndWhenInUsePermission": "UXONIC Books uses your location for HR attendance check-in.",
           "locationWhenInUsePermission": "UXONIC Books uses your location for HR attendance check-in."
         }
-      ]
+      ],
+      ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false }]
     ],
     "experiments": {
       "typedRoutes": true

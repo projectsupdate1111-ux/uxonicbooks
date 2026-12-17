@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Linking, Modal, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -8,32 +8,47 @@ export function BarcodeScanner({
   visible,
   onScanned,
   onClose,
+  continuous = false,
+  status,
+  qrOnly = false,
 }: {
   visible: boolean;
-  onScanned: (barcode: string) => void;
+  onScanned: (barcode: string) => void | Promise<void>;
   onClose: () => void;
+  continuous?: boolean;
+  status?: string;
+  qrOnly?: boolean;
 }) {
   return visible ? (
-    <ActiveScanner onScanned={onScanned} onClose={onClose} />
+    <ActiveScanner onScanned={onScanned} onClose={onClose} continuous={continuous} status={status} qrOnly={qrOnly} />
   ) : null;
 }
 function ActiveScanner({
   onScanned,
   onClose,
+  continuous,
+  status,
+  qrOnly,
 }: {
-  onScanned: (barcode: string) => void;
+  onScanned: (barcode: string) => void | Promise<void>;
   onClose: () => void;
+  continuous: boolean;
+  status?: string;
+  qrOnly: boolean;
 }) {
   const [permission, request] = useCameraPermissions();
   const handled = useRef(false);
+  const [ready, setReady] = useState(true);
   const { colors } = useTheme();
   return (
     <Modal visible onRequestClose={onClose} animationType="slide">
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
         <View style={{ padding: 16, gap: 16 }}>
           <Button title="Close scanner" variant="secondary" onPress={onClose} />
+          {continuous && !ready && <Button title="Scan next item" onPress={() => { handled.current = false; setReady(true); }} />}
+          {!!status && <Text>{status}</Text>}
           <Text size="title" medium>
-            Scan a product barcode
+            {qrOnly ? "Scan the QR code on the computer" : "Scan a product barcode"}
           </Text>
         </View>
         {permission?.granted ? (
@@ -41,20 +56,20 @@ function ActiveScanner({
             style={{ flex: 1 }}
             facing="back"
             barcodeScannerSettings={{
-              barcodeTypes: [
+              barcodeTypes: qrOnly ? ["qr"] : [
                 "ean13",
                 "ean8",
                 "upc_a",
                 "upc_e",
                 "code128",
                 "code39",
-                "qr",
               ],
             }}
-            onBarcodeScanned={({ data }) => {
+            onBarcodeScanned={async ({ data }) => {
               if (handled.current) return;
               handled.current = true;
-              onScanned(data);
+              if (continuous) setReady(false);
+              await onScanned(data);
             }}
           />
         ) : (

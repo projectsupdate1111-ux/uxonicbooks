@@ -1,5 +1,9 @@
 # UXONIC Books mobile
 
+## Phone scanner for a computer bill
+
+After applying the phone counter scanner and pairing status migrations to the Supabase project, open Instant Bill on the computer and choose **Connect phone scanner**. In the mobile app, select the same workspace, open Instant Bill, then scan the counter QR code or enter its six digit code. The computer shows **Phone connected** after pairing. Scan a product and it appears on the computer bill shortly after; the phone plays a short confirmation tone only after the scan is accepted. Tap **Scan next item** for another barcode. Repeated scans of the same product increase its quantity. Payment and printing stay on the computer. Disconnect from the computer when the counter is done, or complete the bill; the pairing also expires after four hours.
+
 Expo Router, React Native and strict TypeScript companion for the existing UXONIC Supabase backend. Android and iOS share the same source.
 
 ## Start locally

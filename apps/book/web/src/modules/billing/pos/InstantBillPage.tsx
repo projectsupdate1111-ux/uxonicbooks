@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { QRCodeSVG } from 'qrcode.react';
 import { Banknote, CreditCard, Minus, Plus, ShoppingBag, Smartphone, Trash2, Zap } from 'lucide-react';
 import { computeLine, computeTotals } from '@uxonic/shared';
 import { supabase } from '@/lib/supabase';
@@ -16,6 +17,7 @@ import { useOrgBusiness } from '@/lib/business';
 type Line = { key: string; product_id: string; description: string; hsn_sac: string; unit: string; quantity: number; rate: number; discount_pct: number; tax_rate: number };
 type Method = 'cash' | 'upi' | 'card';
 const METHODS: [Method, typeof Banknote][] = [['cash', Banknote], ['upi', Smartphone], ['card', CreditCard]];
+const sessionKey = (orgId: string) => `uxonic.counter-scan.${orgId}`;
 
 /** Counter billing: scan or search items, take the money, print — one step. */
 export function InstantBillPage() {
@@ -30,6 +32,18 @@ export function InstantBillPage() {
   const [method, setMethod] = useState<Method>('cash');
   const [tendered, setTendered] = useState('');
   const [busy, setBusy] = useState(false);
+  const [phoneSession, setPhoneSession] = useState<{ id: string; code: string } | null>(() => {
+    try {
+      const saved = sessionStorage.getItem(sessionKey(org.id));
+      if (!saved) return null;
+      const session = JSON.parse(saved) as { id?: string; code?: string };
+      return session.id && session.code ? { id: session.id, code: session.code } : null;
+    } catch { return null; }
+  });
+  const [receivedScans, setReceivedScans] = useState(0);
+  const [scannerError, setScannerError] = useState('');
+  const [phoneConnected, setPhoneConnected] = useState(false);
+  const lastScan = useRef(0);
 
   const business = useOrgBusiness(org.id);
   const totals = useMemo(() => computeTotals(lines, false), [lines]);
@@ -43,6 +57,50 @@ export function InstantBillPage() {
   });
   const set = (key: string, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
+  const closePhone = async () => {
+    const session = phoneSession;
+    setPhoneSession(null);
+    setPhoneConnected(false);
+    sessionStorage.removeItem(sessionKey(org.id));
+    if (session) await supabase.rpc('counter_scan_close', { p_session: session.id });
+  };
+  const pairPhone = async () => {
+    try {
+      const session = unwrap(await supabase.rpc('counter_scan_open', { p_org: org.id }));
+      lastScan.current = 0;
+      setReceivedScans(0);
+      setPhoneConnected(false);
+      setScannerError('');
+      sessionStorage.setItem(sessionKey(org.id), JSON.stringify(session));
+      setPhoneSession(session);
+    } catch (e) { toast.error(errorMessage(e, t)); }
+  };
+
+  useEffect(() => {
+    if (!phoneSession) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const result = unwrap(await supabase.rpc('counter_scan_read', { p_session: phoneSession.id, p_after: lastScan.current }));
+        if (stopped) return;
+        if (!result.open) { sessionStorage.removeItem(sessionKey(org.id)); setPhoneSession(null); setPhoneConnected(false); return; }
+        setPhoneConnected(result.connected);
+        for (const event of result.events) {
+          const product = unwrap(await supabase.from('products').select('*').eq('org_id', org.id).eq('id', event.product_id).maybeSingle());
+          if (stopped) return;
+          if (product) add(product);
+          lastScan.current = event.id;
+          setReceivedScans((count) => count + 1);
+        }
+        setScannerError('');
+      } catch (e) { if (!stopped) setScannerError(errorMessage(e, t)); }
+      if (!stopped) timer = setTimeout(poll, 800);
+    };
+    void poll();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [phoneSession, org.id, t]);
+
   const submit = async () => {
     if (!lines.length) { toast.error(t('billing.pos.empty')); return; }
     if (lines.some((l) => !(l.quantity > 0))) { toast.error(t('billing.pos.bad_qty')); return; }
@@ -54,6 +112,7 @@ export function InstantBillPage() {
         tendered: method === 'cash' && tendered ? Number(tendered) : undefined,
         items: lines.map(({ key: _k, ...l }) => ({ ...l, hsn_sac: l.hsn_sac || undefined })),
       } as unknown as Json })) as { id: string; number: string; change: number };
+      void closePhone();
       void qc.invalidateQueries({ queryKey: ['billing', org.id] });
       void qc.invalidateQueries({ queryKey: ['erp', org.id] });
       toast.success(t('billing.pos.done', { number: r.number }));
@@ -71,6 +130,17 @@ export function InstantBillPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <Card>
           <div className="border-b border-border p-4">{hasModule('erp') ? <ScanBox onPick={add} /> : <p className="text-sm text-muted">{t('billing.pos.need_erp')}</p>}</div>
+          {hasModule('erp') && <div className="flex flex-wrap items-center gap-3 border-b border-border p-4 text-sm">
+            {phoneSession ? <>
+              <span className="inline-flex shrink-0 rounded-xl bg-white p-4"><QRCodeSVG value={phoneSession.code} size={188} level="H" aria-label="Counter pairing QR code" /></span>
+              <span>Phone scanner code: <strong className="font-mono text-xl tracking-widest">{phoneSession.code}</strong></span>
+              <span className="text-muted">Scan this QR in the mobile Instant Bill screen, or enter the code.</span>
+              <span role="status" className={phoneConnected ? 'font-semibold text-success' : 'text-muted'}>{phoneConnected ? 'Phone connected' : 'Waiting for phone'}</span>
+              <span role="status" className="text-muted">{receivedScans} phone scans received</span>
+              {scannerError && <span role="alert" className="text-danger">Scanner connection: {scannerError}</span>}
+              <Button variant="secondary" onClick={() => void closePhone()}>Disconnect phone</Button>
+            </> : <Button variant="secondary" onClick={() => void pairPhone()}>Connect phone scanner</Button>}
+          </div>}
           {lines.length === 0 ? <EmptyState icon={ShoppingBag} title={t('billing.pos.start')} description={t('billing.pos.start_body')} /> : (
             <ul className="divide-y divide-border">
               {lines.map((l) => {
